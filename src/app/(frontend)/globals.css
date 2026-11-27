@@ -13,5 +13,39 @@ body {
 
 img {
   max-width: 100%;
+  /* Without this, an <img> with width/height attributes (rich-text uploads)
+     keeps its full pixel height when max-width shrinks it — stretched. */
+  height: auto;
   display: block;
+}
+
+/* Site-wide navigation — the only route to the index pages (work,
+   publications, news, team) from the landing page. */
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.site-nav a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--ink-accent);
+  text-decoration: underline;
+}
+
+/* Organisation name sits left, section links right. */
+.site-nav a:first-child {
+  margin-right: auto;
+  font-weight: 600;
 }

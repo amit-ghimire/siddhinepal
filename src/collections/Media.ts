@@ -19,11 +19,17 @@ export const Media: CollectionConfig = {
     defaultColumns: ['filename', 'alt', 'credit'],
   },
   upload: {
-    // Absolute path outside the release tree — every deploy replaces the
-    // release directory, so uploads must not live inside it. Must come from
-    // an env var, not a __dirname-relative computation, because __dirname
-    // resolves to a different, fresh release directory on every deploy.
-    staticDir: process.env.UPLOADS_DIR || path.resolve(process.cwd(), 'data/media'),
+    // Every deploy replaces the app directory, so in production uploads
+    // must live outside it or each deploy deletes the photo library. The
+    // hosting user's home directory survives deploys, so resolve against
+    // that: unset or relative UPLOADS_DIR lands in ~/data/media, an absolute
+    // UPLOADS_DIR is used as-is. Dev keeps ./data/media in the project.
+    // HOME comes from the env, not os.homedir(): Next's build-time file
+    // tracer evaluates os.homedir() and tries to bundle the whole home dir.
+    staticDir: path.resolve(
+      (process.env.NODE_ENV === 'production' && process.env.HOME) || process.cwd(),
+      process.env.UPLOADS_DIR || 'data/media',
+    ),
     mimeTypes: ['image/*', 'application/pdf'],
     focalPoint: true,
     crop: true,

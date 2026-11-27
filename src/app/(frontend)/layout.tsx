@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import React from 'react'
 
 import { SmoothScroll } from '@/components/SmoothScroll'
+import { getPayloadClient } from '@/lib/payload'
 
 import { archivo, ibmPlexMono, newsreader } from './fonts'
 import './globals.css'
@@ -20,11 +22,44 @@ export const metadata: Metadata = {
     'SIDDHI Nepal — public health research and implementation NGO based in Kathmandu.',
 }
 
-export default function FrontendLayout({ children }: { children: React.ReactNode }) {
+const NAV = [
+  ['/', 'SIDDHI Nepal'],
+  ['/work', 'Work'],
+  ['/publications', 'Publications'],
+  ['/news', 'News'],
+  ['/team', 'Team'],
+]
+
+export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
+  // Every published page created under "Pages" in the admin gets a nav link,
+  // after the fixed sections, oldest first. A page whose slug matches a fixed
+  // section (e.g. "news") is skipped — that URL already belongs to the section.
+  const payload = await getPayloadClient()
+  const pages = await payload.find({
+    collection: 'pages',
+    where: { _status: { equals: 'published' } },
+    sort: 'createdAt',
+    limit: 0,
+    select: { title: true, slug: true },
+  })
+  const nav = [
+    ...NAV,
+    ...pages.docs
+      .map((page) => [`/${page.slug}`, page.title])
+      .filter(([href]) => !NAV.some(([fixed]) => fixed === href)),
+  ]
+
   return (
     <html lang="en" className={`${archivo.variable} ${newsreader.variable} ${ibmPlexMono.variable}`}>
       <body>
         <SmoothScroll />
+        <nav className="site-nav" aria-label="Main">
+          {nav.map(([href, label]) => (
+            <Link key={href} href={href}>
+              {label}
+            </Link>
+          ))}
+        </nav>
         {children}
       </body>
     </html>
