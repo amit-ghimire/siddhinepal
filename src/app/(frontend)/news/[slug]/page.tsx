@@ -2,6 +2,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { DuotoneImage } from '@/components/DuotoneImage'
 import { getPayloadClient } from '@/lib/payload'
 
 type Args = {
@@ -12,7 +13,7 @@ async function getPost(slug: string) {
   const payload = await getPayloadClient()
   const result = await payload.find({
     collection: 'posts',
-    where: { slug: { equals: slug } },
+    where: { slug: { equals: slug }, _status: { equals: 'published' } },
     limit: 1,
     depth: 1,
   })
@@ -45,6 +46,7 @@ export default async function PostPage({ params }: Args) {
   return (
     <main style={{ maxWidth: 720, margin: '4rem auto', padding: '0 1.5rem' }}>
       <h1>{post.title}</h1>
+      <DuotoneImage media={post.coverImage} aspectRatio="16 / 9" sizes="720px" />
       {post.body ? <RichText data={post.body} /> : null}
     </main>
   )

@@ -49,7 +49,7 @@ jobs:
       - name: Build
         env:
           NODE_ENV: production
-          NEXT_PUBLIC_SERVER_URL: https://www.siddhinepal.org
+          NEXT_PUBLIC_SERVER_URL: https://siddhinepal.com
           DATABASE_URI: ${{ secrets.DATABASE_URI }}
           PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
         run: npm run build
@@ -114,4 +114,4 @@ jobs:
       - name: Verify
         run: |
           sleep 10
-          curl -fsS -o /dev/null -w '%{http_code}\n' https://www.siddhinepal.org
+          curl -fsS -o /dev/null -w '%{http_code}\n' https://siddhinepal.com
